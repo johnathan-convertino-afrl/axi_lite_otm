@@ -36,9 +36,9 @@
 `default_nettype none
 
 /*
- * Module: up_apb3
+ * Module: axi_lite_otm
  *
- * APB3 slave to uP interface
+ * Route input master traffic to the appropriate slave interface.
  *
  * Parameters:
  *
@@ -51,7 +51,46 @@
  *
  * Ports:
  *
- *
+ *   aclk             - input clock
+ *   arstn            - negative reset
+ *   s_axi_awaddr     - Port for master input, write address.
+ *   s_axi_awprot     - Port for master input, write address protection
+ *   s_axi_awvalid    - Port for master input, write address valid
+ *   s_axi_awready    - Port for master input, write address is ready
+ *   s_axi_wdata      - Port for master input, write data
+ *   s_axi_wstrb      - Port for master input, write data bytes
+ *   s_axi_wvalid     - Port for master input, write data valid
+ *   s_axi_wready     - Port for master input, write data is ready
+ *   s_axi_bresp      - Port for master input, write response
+ *   s_axi_bvalid     - Port for master input, write response valid
+ *   s_axi_bready     - Port for master input, write response is ready
+ *   s_axi_araddr     - Port for master input, read address
+ *   s_axi_arprot     - Port for master input, read address protection
+ *   s_axi_arvalid    - Port for master input, read address valid
+ *   s_axi_arready    - Port for master input, read address is ready
+ *   s_axi_rdata      - Port for master input, read data
+ *   s_axi_rresp      - Port for master input, read data response
+ *   s_axi_rvalid     - Port for master input, read data valid
+ *   s_axi_rready     - Port for master input, read data is ready
+ *   m_axi_awaddr     - Vector port for slave devices, write address
+ *   m_axi_awprot     - Vector port for slave devices, write address protection
+ *   m_axi_awvalid    - Vector port for slave devices, write address valid
+ *   m_axi_awready    - Vector port for slave devices, write address is ready
+ *   m_axi_wdata      - Vector port for slave devices, write data
+ *   m_axi_wstrb      - Vector port for slave devices, write data bytes
+ *   m_axi_wvalid     - Vector port for slave devices, write data valid
+ *   m_axi_wready     - Vector port for slave devices, write data is ready
+ *   m_axi_bresp      - Vector port for slave devices, write response
+ *   m_axi_bvalid     - Vector port for slave devices, write response valid
+ *   m_axi_bready     - Vector port for slave devices, write response is ready
+ *   m_axi_araddr     - Vector port for slave devices, read address
+ *   m_axi_arprot     - Vector port for slave devices, read address protection
+ *   m_axi_arvalid    - Vector port for slave devices, read address valid
+ *   m_axi_arready    - Vector port for slave devices, read address is ready
+ *   m_axi_rdata      - Vector port for slave devices, read data
+ *   m_axi_rresp      - Vector port for slave devices, read data response
+ *   m_axi_rvalid     - Vector port for slave devices, read data valid
+ *   m_axi_rready     - Vector port for slave devices, read data is ready.
  */
 module axi_lite_otm #(
     parameter integer   ADDRESS_WIDTH = 32,
@@ -70,52 +109,40 @@ module axi_lite_otm #(
   (
     input   wire                            aclk,
     input   wire                            arstn,
-    //master interface
-    //input master write address
     input   wire [ADDRESS_WIDTH-1:0]        s_axi_awaddr,
     input   wire [2:0]                      s_axi_awprot,
     input   wire                            s_axi_awvalid,
     output  wire                            s_axi_awready,
-    //input master write data
     input   wire [BUS_WIDTH*8-1:0]          s_axi_wdata,
     input   wire [BUS_WIDTH-1:0]            s_axi_wstrb,
     input   wire                            s_axi_wvalid,
     output  wire                            s_axi_wready,
-    //output master write data state
     output  wire [1:0]                      s_axi_bresp,
     output  wire                            s_axi_bvalid,
     input   wire                            s_axi_bready,
-    //input master read address
     input   wire [ADDRESS_WIDTH-1:0]        s_axi_araddr,
     input   wire [2:0]                      s_axi_arprot,
     input   wire                            s_axi_arvalid,
     output  wire                            s_axi_arready,
-    //output master read data
     output  wire [BUS_WIDTH*8-1:0]          s_axi_rdata,
     output  wire [1:0]                      s_axi_rresp,
     output  wire                            s_axi_rvalid,
     input   wire                            s_axi_rready,
-    //slave interfaces
-    //output slave write address
     output  wire [SLAVES*ADDRESS_WIDTH-1:0] m_axi_awaddr,
     output  wire [SLAVES*3-1:0]             m_axi_awprot,
     output  wire [SLAVES-1:0]               m_axi_awvalid,
     input   wire [SLAVES-1:0]               m_axi_awready,
-    //output slave write data
     output  wire [SLAVES*BUS_WIDTH*8-1:0]   m_axi_wdata,
     output  wire [SLAVES*BUS_WIDTH-1:0]     m_axi_wstrb,
     output  wire [SLAVES-1:0]               m_axi_wvalid,
     input   wire [SLAVES-1:0]               m_axi_wready,
-    //input slave write data state
     input   wire [SLAVES*2-1:0]             m_axi_bresp,
     input   wire [SLAVES-1:0]               m_axi_bvalid,
     output  wire [SLAVES-1:0]               m_axi_bready,
-    //output slave read address
     output  wire [SLAVES*ADDRESS_WIDTH-1:0] m_axi_araddr,
     output  wire [SLAVES*3-1:0]             m_axi_arprot,
     output  wire [SLAVES-1:0]               m_axi_arvalid,
     input   wire [SLAVES-1:0]               m_axi_arready,
-    //input slave read data
     input   wire [SLAVES*BUS_WIDTH*8-1:0]   m_axi_rdata,
     input   wire [SLAVES*2-1:0]             m_axi_rresp,
     input   wire [SLAVES-1:0]               m_axi_rvalid,
@@ -153,6 +180,7 @@ module axi_lite_otm #(
   wire                    w_read_addr_invalid;
   wire                    w_write_addr_invalid;
   
+  //invalid address, output decoder error.
   assign s_axi_rdata  = (w_read_addr_invalid ? {BUS_WIDTH{8'hA5}} : w_s_axi_rdata);
   assign s_axi_rresp  = (w_read_addr_invalid ? DECERR             : w_s_axi_rresp);
   assign s_axi_rvalid = (w_read_addr_invalid ? 1'b1               : w_s_axi_rvalid);
@@ -166,9 +194,11 @@ module axi_lite_otm #(
   
   assign s_axi_wready  = (w_w_connected ? w_s_axi_wready  : 1'b1);
 
+  // create a read and write channel decoder for each slave.
   generate
     for(index = 0; index < SLAVES; index = index + 1) begin : gen_SLAVE_DECODERS
     
+      // only allow connected core i/o to master.
       assign w_s_axi_arready = (w_r_connected[index] ? wv_s_axi_arready[index] : 1'bz);
       assign w_s_axi_awready = (w_w_connected[index] ? wv_s_axi_awready[index] : 1'bz);
       assign w_s_axi_wready  = (w_w_connected[index] ? wv_s_axi_wready[index] : 1'bz);
@@ -180,6 +210,7 @@ module axi_lite_otm #(
       assign w_s_axi_bresp  = (w_w_connected[index] ? wv_s_axi_bresp[index*2 +: 2] : 2'bzz);
       assign w_s_axi_bvalid = (w_w_connected[index] ? wv_s_axi_bvalid[index] : 1'bz);
       
+      // read channel decoder
       axi_lite_read_channel_decoder #(
         .ADDRESS_WIDTH(ADDRESS_WIDTH),
         .BUS_WIDTH(BUS_WIDTH),
@@ -214,6 +245,7 @@ module axi_lite_otm #(
         .m_axi_rready(m_axi_rready[index])
       );
       
+      // write channel decoder
       axi_lite_write_channel_decoder #(
         .ADDRESS_WIDTH(ADDRESS_WIDTH),
         .BUS_WIDTH(BUS_WIDTH),
@@ -259,6 +291,7 @@ module axi_lite_otm #(
     end
   endgenerate
   
+  // check for read channel address
   invalid_addr_check #(
     .TIMEOUT_BEATS(TIMEOUT_BEATS),
     .SLAVES(SLAVES)
@@ -271,6 +304,7 @@ module axi_lite_otm #(
     .invalid(w_read_addr_invalid)
   );
   
+  // check for write channel address
   invalid_addr_check #(
     .TIMEOUT_BEATS(TIMEOUT_BEATS),
     .SLAVES(SLAVES)
@@ -282,13 +316,6 @@ module axi_lite_otm #(
     .connected(w_w_connected),
     .invalid(w_write_addr_invalid)
   );
-  
-  always @(posedge aclk)
-  begin
-    if(arstn == 1'b0)
-    begin
-    end
-  end
   
 endmodule
 

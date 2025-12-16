@@ -1,7 +1,7 @@
 CAPI=2:
 
 name: AFRL:bus:axi_lite_otm:1.0.0
-description: AXI Lite Single Master to Multiple Slave Crossbar.
+description: AXI Lite Single Master to Multiple Slave Router.
 
 filesets:
   src:
@@ -57,17 +57,5 @@ targets:
       timescale: 1ns/1ns
       vcs_options: [-timescale=1ns/1ns]
     filesets_append: [tb_cocotb]
-    toplevel: tb_cocotb
-    
-  sim_cocotb_loop_bus:
-    <<: *default
-    description: Cocotb unit tests that loops the device io bus
-    flow: sim
-    flow_options:
-      tool: icarus
-      cocotb_module: tb_cocotb_loop_bus
-      timescale: 1ns/1ns
-      vcs_options: [-timescale=1ns/1ns]
-    filesets_append: [tb_cocotb_loop_bus, tb_dep_loop_bus]
     toplevel: tb_cocotb
 

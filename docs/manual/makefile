@@ -1,4 +1,4 @@
-PROJECT_NAME := up_apb3
+PROJECT_NAME := axi_lite_otm
 
 MK_DIR := makefiles
 

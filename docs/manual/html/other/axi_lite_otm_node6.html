@@ -1,0 +1,116 @@
+<!DOCTYPE HTML>
+
+<!--Converted with LaTeX2HTML 2024 (Released January 1, 2024) -->
+<HTML lang="en">
+<HEAD>
+<TITLE>In a Project</TITLE>
+
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=utf-8">
+<META NAME="viewport" CONTENT="width=device-width, initial-scale=1.0">
+<META NAME="Generator" CONTENT="LaTeX2HTML v2024">
+
+<LINK REL="STYLESHEET" HREF="html.css">
+
+<LINK REL="previous" HREF="axi_lite_otm_node4.html">
+<LINK REL="next" HREF="axi_lite_otm_node7.html">
+</HEAD>
+
+<BODY >
+
+<DIV CLASS="navigation"><!--Navigation Panel-->
+<A
+ HREF="axi_lite_otm_node7.html">
+<IMG WIDTH="37" HEIGHT="24" ALT="next" SRC="next.png"></A> 
+<A
+ HREF="axi_lite_otm_node2.html">
+<IMG WIDTH="26" HEIGHT="24" ALT="up" SRC="up.png"></A> 
+<A
+ HREF="axi_lite_otm_node5.html">
+<IMG WIDTH="63" HEIGHT="24" ALT="previous" SRC="prev.png"></A> 
+<A ID="tex2html57"
+  HREF="axi_lite_otm_node1.html">
+<IMG WIDTH="65" HEIGHT="24" ALT="contents" SRC="contents.png"></A>  
+<BR>
+<B> Next:</B> <A
+ HREF="axi_lite_otm_node7.html">Architecture</A>
+<B> Up:</B> <A
+ HREF="axi_lite_otm_node2.html">Usage</A>
+<B> Previous:</B> <A
+ HREF="axi_lite_otm_node5.html">fusesoc_info Depenecies</A>
+ &nbsp; <B>  <A ID="tex2html58"
+  HREF="axi_lite_otm_node1.html">Contents</A></B> 
+<BR>
+<BR></DIV>
+<!--End of Navigation Panel-->
+
+<H2><A ID="SECTION00023000000000000000">
+In a Project</A>
+</H2>
+
+<P>
+Connect a single master to the slave port and then a vector of slaves to the master port.
+All cores will use the same address and data bus width. Order of slave addresses associate
+with the order of the slave vector on the master port. Meaning vector address at position 0
+is the device in the vector position 0. Each device must keep its signals in the same
+position for each vector.
+
+<P>
+<TABLE FRAME="VOID" CELLPADDING="4"><TR><TD>
+<PRE>
+  axi_lite_otm #(
+    .ADDRESS_WIDTH(ADDRESS_WIDTH),
+    .BUS_WIDTH(BUS_WIDTH),
+    .TIMEOUT_BEATS(TIMEOUT_BEATS),
+    .SLAVES(SLAVES),
+    .SLAVE_ADDRESS(SLAVE_ADDRESS),
+    .SLAVE_REGION(SLAVE_REGION)
+  ) dut (
+    .aclk(aclk),
+    .arstn(arstn),
+    .s_axi_awaddr(s_axi_awaddr),
+    .s_axi_awprot(s_axi_awprot),
+    .s_axi_awvalid(s_axi_awvalid),
+    .s_axi_awready(s_axi_awready),
+    .s_axi_wdata(s_axi_wdata),
+    .s_axi_wstrb(s_axi_wstrb),
+    .s_axi_wvalid(s_axi_wvalid),
+    .s_axi_wready(s_axi_wready),
+    .s_axi_bresp(s_axi_bresp),
+    .s_axi_bvalid(s_axi_bvalid),
+    .s_axi_bready(s_axi_bready),
+    .s_axi_araddr(s_axi_araddr),
+    .s_axi_arprot(s_axi_arprot),
+    .s_axi_arvalid(s_axi_arvalid),
+    .s_axi_arready(s_axi_arready),
+    .s_axi_rdata(s_axi_rdata),
+    .s_axi_rresp(s_axi_rresp),
+    .s_axi_rvalid(s_axi_rvalid),
+    .s_axi_rready(s_axi_rready),
+    .m_axi_awaddr({{w_m_axi2_awaddr},{w_m_axi1_awaddr},{w_m_axi0_awaddr}}),
+    .m_axi_awprot({{m_axi2_awprot},{m_axi1_awprot},{m_axi0_awprot}}),
+    .m_axi_awvalid({m_axi2_awvalid,m_axi1_awvalid,m_axi0_awvalid}),
+    .m_axi_awready({m_axi2_awready,m_axi1_awready,m_axi0_awready}),
+    .m_axi_wdata({{m_axi2_wdata},{m_axi1_wdata},{m_axi0_wdata}}),
+    .m_axi_wstrb({{m_axi2_wstrb},{m_axi1_wstrb},{m_axi0_wstrb}}),
+    .m_axi_wvalid({m_axi2_wvalid,m_axi1_wvalid,m_axi0_wvalid}),
+    .m_axi_wready({m_axi2_wready,m_axi1_wready,m_axi0_wready}),
+    .m_axi_bresp({{m_axi2_bresp},{m_axi1_bresp},{m_axi0_bresp}}),
+    .m_axi_bvalid({m_axi2_bvalid,m_axi1_bvalid,m_axi0_bvalid}),
+    .m_axi_bready({m_axi2_bready,m_axi1_bready,m_axi0_bready}),
+    .m_axi_araddr({{w_m_axi2_araddr},{w_m_axi1_araddr},{w_m_axi0_araddr}}),
+    .m_axi_arprot({{m_axi2_arprot},{m_axi1_arprot},{m_axi0_arprot}}),
+    .m_axi_arvalid({m_axi2_arvalid,m_axi1_arvalid,m_axi0_arvalid}),
+    .m_axi_arready({m_axi2_arready,m_axi1_arready,m_axi0_arready}),
+    .m_axi_rdata({{m_axi2_rdata},{m_axi1_rdata},{m_axi0_rdata}}),
+    .m_axi_rresp({{m_axi2_rresp},{m_axi1_rresp},{m_axi0_rresp}}),
+    .m_axi_rvalid({m_axi2_rvalid,m_axi1_rvalid,m_axi0_rvalid}),
+    .m_axi_rready({m_axi2_rready,m_axi1_rready,m_axi0_rready})
+  );
+</PRE>
+</TD></TR></TABLE>
+
+<P>
+<BR><HR>
+
+</BODY>
+</HTML>

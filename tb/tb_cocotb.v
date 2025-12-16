@@ -1,9 +1,9 @@
 //******************************************************************************
-// file:    tb_coctb.v
+// file:    tb_cocotb.v
 //
 // author:  JAY CONVERTINO
 //
-// date:    2025/03/26
+// date:    2025/12/16
 //
 // about:   Brief
 // Test bench wrapper for cocotb
@@ -36,33 +36,59 @@
 /*
  * Module: tb_cocotb
  *
- * APB3 slave to uP interface DUT
+ * AXI Lite one to many
  *
  * Parameters:
  *
- *   ADDRESS_WIDTH   - Width of the APB3 address port in bits.
- *   BUS_WIDTH       - Width of the APB3 bus data port in bytes.
+ *   ADDRESS_WIDTH    - Width of the AXI LITE address port in bits.
+ *   BUS_WIDTH        - Width of the AXI LITE bus data port in bytes.
+ *   TIMEOUT_BEATS    - Number of beats of the clock to wait till timout a connection if the data path isn't ready.
+ *   SLAVES           - Number of slave devices connected
+ *   SLAVE_ADDRESS    - Array of Addresses for each slave (0 = slave 0 and so on).
+ *   SLAVE_REGION     - Region for the address that is valid for the SLAVE ADDRESS.
  *
  * Ports:
  *
- *   clk              - Clock
- *   rstn             - negative reset
- *   s_apb_paddr      - APB3 address bus, up to 32 bits wide.
- *   s_apb_psel       - APB3 select per slave (1 for this core).
- *   s_apb_penable    - APB3 enable device for multiple transfers after first.
- *   s_apb_pready     - APB3 ready is a output from the slave to indicate its able to process the request.
- *   s_apb_pwrite     - APB3 Direction signal, active high is a write access. Active low is a read access.
- *   s_apb_pwdata     - APB3 write data port.
- *   s_apb_prdata     - APB3 read data port.
- *   s_apb_pslverror  - APB3 error indicates transfer failure, not implimented.
- *   up_rreq          - uP bus read request
- *   up_rack          - uP bus read ack
- *   up_raddr         - uP bus read address
- *   up_rdata         - uP bus read data
- *   up_wreq          - uP bus write request
- *   up_wack          - uP bus write ack
- *   up_waddr         - uP bus write address
- *   up_wdata         - uP bus write data
+ *   aclk             - input clock
+ *   arstn            - negative reset
+ *   s_axi_awaddr     - Port for master input, write address.
+ *   s_axi_awprot     - Port for master input, write address protection
+ *   s_axi_awvalid    - Port for master input, write address valid
+ *   s_axi_awready    - Port for master input, write address is ready
+ *   s_axi_wdata      - Port for master input, write data
+ *   s_axi_wstrb      - Port for master input, write data bytes
+ *   s_axi_wvalid     - Port for master input, write data valid
+ *   s_axi_wready     - Port for master input, write data is ready
+ *   s_axi_bresp      - Port for master input, write response
+ *   s_axi_bvalid     - Port for master input, write response valid
+ *   s_axi_bready     - Port for master input, write response is ready
+ *   s_axi_araddr     - Port for master input, read address
+ *   s_axi_arprot     - Port for master input, read address protection
+ *   s_axi_arvalid    - Port for master input, read address valid
+ *   s_axi_arready    - Port for master input, read address is ready
+ *   s_axi_rdata      - Port for master input, read data
+ *   s_axi_rresp      - Port for master input, read data response
+ *   s_axi_rvalid     - Port for master input, read data valid
+ *   s_axi_rready     - Port for master input, read data is ready
+ *   m_axi_awaddr     - Vector port for slave devices, write address
+ *   m_axi_awprot     - Vector port for slave devices, write address protection
+ *   m_axi_awvalid    - Vector port for slave devices, write address valid
+ *   m_axi_awready    - Vector port for slave devices, write address is ready
+ *   m_axi_wdata      - Vector port for slave devices, write data
+ *   m_axi_wstrb      - Vector port for slave devices, write data bytes
+ *   m_axi_wvalid     - Vector port for slave devices, write data valid
+ *   m_axi_wready     - Vector port for slave devices, write data is ready
+ *   m_axi_bresp      - Vector port for slave devices, write response
+ *   m_axi_bvalid     - Vector port for slave devices, write response valid
+ *   m_axi_bready     - Vector port for slave devices, write response is ready
+ *   m_axi_araddr     - Vector port for slave devices, read address
+ *   m_axi_arprot     - Vector port for slave devices, read address protection
+ *   m_axi_arvalid    - Vector port for slave devices, read address valid
+ *   m_axi_arready    - Vector port for slave devices, read address is ready
+ *   m_axi_rdata      - Vector port for slave devices, read data
+ *   m_axi_rresp      - Vector port for slave devices, read data response
+ *   m_axi_rvalid     - Vector port for slave devices, read data valid
+ *   m_axi_rready     - Vector port for slave devices, read data is ready.
  */
 module tb_cocotb #(
     parameter integer   ADDRESS_WIDTH = 32,
@@ -81,102 +107,78 @@ module tb_cocotb #(
   (
     input   wire                            aclk,
     input   wire                            arstn,
-    //master interface
-    //input master write address
     input   wire [ADDRESS_WIDTH-1:0]        s_axi_awaddr,
     input   wire [2:0]                      s_axi_awprot,
     input   wire                            s_axi_awvalid,
     output  wire                            s_axi_awready,
-    //input master write data
     input   wire [BUS_WIDTH*8-1:0]          s_axi_wdata,
     input   wire [BUS_WIDTH-1:0]            s_axi_wstrb,
     input   wire                            s_axi_wvalid,
     output  wire                            s_axi_wready,
-    //output master write data state
     output  wire [1:0]                      s_axi_bresp,
     output  wire                            s_axi_bvalid,
     input   wire                            s_axi_bready,
-    //input master read address
     input   wire [ADDRESS_WIDTH-1:0]        s_axi_araddr,
     input   wire [2:0]                      s_axi_arprot,
     input   wire                            s_axi_arvalid,
     output  wire                            s_axi_arready,
-    //output master read data
     output  wire [BUS_WIDTH*8-1:0]          s_axi_rdata,
     output  wire [1:0]                      s_axi_rresp,
     output  wire                            s_axi_rvalid,
     input   wire                            s_axi_rready,
-    //slave interface 0
-    //output slave write address
     output  wire [ADDRESS_WIDTH-1:0] m_axi0_awaddr,
     output  wire [2:0]               m_axi0_awprot,
     output  wire                     m_axi0_awvalid,
     input   wire                     m_axi0_awready,
-    //output slave write data
     output  wire [BUS_WIDTH*8-1:0]   m_axi0_wdata,
     output  wire [BUS_WIDTH-1:0]     m_axi0_wstrb,
     output  wire                     m_axi0_wvalid,
     input   wire                     m_axi0_wready,
-    //input slave write data state
     input   wire [1:0]               m_axi0_bresp,
     input   wire                     m_axi0_bvalid,
     output  wire                     m_axi0_bready,
-    //output slave read address
     output  wire [ADDRESS_WIDTH-1:0] m_axi0_araddr,
     output  wire [2:0]               m_axi0_arprot,
     output  wire                     m_axi0_arvalid,
     input   wire                     m_axi0_arready,
-    //input slave read data
     input   wire [BUS_WIDTH*8-1:0]   m_axi0_rdata,
     input   wire [1:0]               m_axi0_rresp,
     input   wire                     m_axi0_rvalid,
     output  wire                     m_axi0_rready,
-    //slave interface 1
-    //output slave write address
     output  wire [ADDRESS_WIDTH-1:0] m_axi1_awaddr,
     output  wire [2:0]               m_axi1_awprot,
     output  wire                     m_axi1_awvalid,
     input   wire                     m_axi1_awready,
-    //output slave write data
     output  wire [BUS_WIDTH*8-1:0]   m_axi1_wdata,
     output  wire [BUS_WIDTH-1:0]     m_axi1_wstrb,
     output  wire                     m_axi1_wvalid,
     input   wire                     m_axi1_wready,
-    //input slave write data state
     input   wire [1:0]               m_axi1_bresp,
     input   wire                     m_axi1_bvalid,
     output  wire                     m_axi1_bready,
-    //output slave read address
     output  wire [ADDRESS_WIDTH-1:0] m_axi1_araddr,
     output  wire [2:0]               m_axi1_arprot,
     output  wire                     m_axi1_arvalid,
     input   wire                     m_axi1_arready,
-    //input slave read data
     input   wire [BUS_WIDTH*8-1:0]   m_axi1_rdata,
     input   wire [1:0]               m_axi1_rresp,
     input   wire                     m_axi1_rvalid,
     output  wire                     m_axi1_rready,
-    //slave interface 2
-    //output slave write address
     output  wire [ADDRESS_WIDTH-1:0] m_axi2_awaddr,
     output  wire [2:0]               m_axi2_awprot,
     output  wire                     m_axi2_awvalid,
     input   wire                     m_axi2_awready,
-    //output slave write data
     output  wire [BUS_WIDTH*8-1:0]   m_axi2_wdata,
     output  wire [BUS_WIDTH-1:0]     m_axi2_wstrb,
     output  wire                     m_axi2_wvalid,
     input   wire                     m_axi2_wready,
-    //input slave write data state
     input   wire [1:0]               m_axi2_bresp,
     input   wire                     m_axi2_bvalid,
     output  wire                     m_axi2_bready,
-    //output slave read address
     output  wire [ADDRESS_WIDTH-1:0] m_axi2_araddr,
     output  wire [2:0]               m_axi2_arprot,
     output  wire                     m_axi2_arvalid,
     input   wire                     m_axi2_arready,
-    //input slave read data
     input   wire [BUS_WIDTH*8-1:0]   m_axi2_rdata,
     input   wire [1:0]               m_axi2_rresp,
     input   wire                     m_axi2_rvalid,
@@ -189,6 +191,8 @@ module tb_cocotb #(
     #1;
   end
   
+  // decode addresses by masking out address from slave with region since ram core
+  // is always decoding the full bus. 
   wire [ADDRESS_WIDTH-1:0] w_m_axi0_awaddr;
   wire [ADDRESS_WIDTH-1:0] w_m_axi0_araddr;
   wire [ADDRESS_WIDTH-1:0] w_m_axi1_awaddr;

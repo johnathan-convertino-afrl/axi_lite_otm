@@ -1,0 +1,1 @@
+﻿NDFramePage.OnPageTitleLoaded("SystemVerilogModule:axi_lite_otm","axi_lite_otm");NDSummary.OnSummaryLoaded("SystemVerilogModule:axi_lite_otm",[["SystemVerilog","SystemVerilog"]],[["Modules","Module"]],[[42,0,0,"axi_lite_otm"]]);
