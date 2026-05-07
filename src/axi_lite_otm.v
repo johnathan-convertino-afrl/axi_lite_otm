@@ -188,11 +188,11 @@ module axi_lite_otm #(
   assign s_axi_bresp  = (w_write_addr_invalid ? DECERR : w_s_axi_bresp);
   assign s_axi_bvalid = (w_write_addr_invalid ? 1'b1   : w_s_axi_bvalid);
   
-  assign s_axi_arready = (w_r_connected ? w_s_axi_arready : 1'b1);
+  assign s_axi_arready = (w_r_connected ? w_s_axi_arready : 1'b1 & arstn);
   
-  assign s_axi_awready = (w_w_connected ? w_s_axi_awready : 1'b1);
+  assign s_axi_awready = (w_w_connected ? w_s_axi_awready : 1'b1 & arstn);
   
-  assign s_axi_wready  = (w_w_connected ? w_s_axi_wready  : 1'b1);
+  assign s_axi_wready  = (w_w_connected ? w_s_axi_wready  : 1'b1 & arstn);
 
   // create a read and write channel decoder for each slave.
   generate
@@ -200,7 +200,7 @@ module axi_lite_otm #(
     
       // only allow connected core i/o to master.
       assign w_s_axi_arready = (w_r_connected[index] ? wv_s_axi_arready[index] : 1'bz);
-      assign w_s_axi_awready = (w_w_connected[index] ? wv_s_axi_awready[index] : 1'bz);
+      assign w_s_axi_awready = (w_w_connected[index] ? wv_s_axi_arready[index] : 1'bz);
       assign w_s_axi_wready  = (w_w_connected[index] ? wv_s_axi_wready[index] : 1'bz);
       
       assign w_s_axi_rdata  = (w_r_connected[index] ? wv_s_axi_rdata[BUS_WIDTH*8*index +: BUS_WIDTH*8] : {BUS_WIDTH{8'hzz}});
