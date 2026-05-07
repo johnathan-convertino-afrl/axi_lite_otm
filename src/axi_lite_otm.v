@@ -200,7 +200,7 @@ module axi_lite_otm #(
     
       // only allow connected core i/o to master.
       assign w_s_axi_arready = (w_r_connected[index] ? wv_s_axi_arready[index] : 1'bz);
-      assign w_s_axi_awready = (w_w_connected[index] ? wv_s_axi_arready[index] : 1'bz);
+      assign w_s_axi_awready = (w_w_connected[index] ? wv_s_axi_awready[index] : 1'bz);
       assign w_s_axi_wready  = (w_w_connected[index] ? wv_s_axi_wready[index] : 1'bz);
       
       assign w_s_axi_rdata  = (w_r_connected[index] ? wv_s_axi_rdata[BUS_WIDTH*8*index +: BUS_WIDTH*8] : {BUS_WIDTH{8'hzz}});
